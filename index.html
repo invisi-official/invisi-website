@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INVISI — Presence, not pressure.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════
+     TOKENS
+  ═══════════════════════════════════════ */
+  :root {
+    --bg:       #B4C2E4;
+    --ink:      #0B1020;
+    --ink60:    rgba(11,16,32,0.6);
+    --ink30:    rgba(11,16,32,0.3);
+    --ink10:    rgba(11,16,32,0.1);
+    --white:    #FFFFFF;
+    --off:      #E8EDF7;
+    --focusi:   #5B6FD4;
+    --speechi:  #7C72C8;
+    --sereni:   #8BAFD4;
+    --r:        12px;
+    --rr:       24px;
+  }
+
+  /* ═══════════════════════════════════════
+     RESET & BASE
+  ═══════════════════════════════════════ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+  button { cursor: pointer; font-family: inherit; }
+
+  /* ═══════════════════════════════════════
+     PAGES — router
+  ═══════════════════════════════════════ */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ═══════════════════════════════════════
+     NAV
+  ═══════════════════════════════════════ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 64px;
+    background: rgba(180,194,228,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--ink10);
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px; letter-spacing: 0.04em;
+    color: var(--ink); cursor: pointer;
+  }
+  .nav-links {
+    display: flex; gap: 8px; list-style: none;
+  }
+  .nav-links button {
+    background: none; border: none;
+    font-size: 13px; font-weight: 500;
+    color: var(--ink60); padding: 8px 14px;
+    border-radius: 20px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .nav-links button:hover,
+  .nav-links button.active { background: var(--ink10); color: var(--ink); }
+  .nav-cta {
+    background: var(--ink) !important;
+    color: var(--white) !important;
+    padding: 8px 20px !important;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ═══════════════════════════════════════
+     SHARED COMPONENTS
+  ═══════════════════════════════════════ */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+  .pt-nav { padding-top: 64px; }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink60); border: 1px solid var(--ink30);
+    padding: 4px 12px; border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  h1.hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(48px, 8vw, 88px);
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  h2.section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  h3.card-title {
+    font-size: 18px; font-weight: 600;
+    margin-bottom: 8px;
+  }
+  p.lead {
+    font-size: 18px; line-height: 1.7;
+    color: var(--ink60); max-width: 560px;
+    margin-bottom: 32px;
+  }
+  p.body-text {
+    font-size: 15px; line-height: 1.7;
+    color: var(--ink60);
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 28px; border-radius: 40px;
+    font-size: 15px; font-weight: 500;
+    border: none; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--ink); color: var(--white); }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: var(--ink); border: 1.5px solid var(--ink30); }
+  .btn-outline:hover { background: var(--ink10); }
+
+  .divider { width: 100%; height: 1px; background: var(--ink10); margin: 80px 0; }
+
+  /* ORB visual */
+  .orb-visual {
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, rgba(255,255,255,0.9) 0%, rgba(200,215,240,0.6) 40%, rgba(160,180,220,0.3) 100%);
+    box-shadow: 0 30px 80px rgba(11,16,32,0.15), 0 0 0 1px rgba(255,255,255,0.5) inset;
+    position: relative;
+    animation: float 4s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  .orb-visual::after {
+    content: '';
+    position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 16px;
+    background: radial-gradient(ellipse, rgba(11,16,32,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .orb-sm { width: 100px; height: 100px; animation-delay: 0.5s; }
+  .orb-lg { width: 280px; height: 280px; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  /* pulse ring */
+  .pulse-ring {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    border: 1.5px solid rgba(11,16,32,0.15);
+    animation: pulse-expand 3s ease-out infinite;
+  }
+  .pulse-ring:nth-child(2) { animation-delay: 1s; }
+  .pulse-ring:nth-child(3) { animation-delay: 2s; }
+  @keyframes pulse-expand {
+    0% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+    100% { transform: translate(-50%,-50%) scale(2.2); opacity: 0; }
+  }
+
+  /* card */
+  .card {
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: var(--rr);
+    padding: 28px;
+    backdrop-filter: blur(8px);
+  }
+  .card-dark {
+    background: var(--ink);
+    border-radius: var(--rr);
+    padding: 28px;
+    color: var(--white);
+  }
+
+  /* product card */
+  .product-card {
+    background: rgba(255,255,255,0.45);
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: var(--rr);
+    padding: 40px 32px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 20px;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+    backdrop-filter: blur(8px);
+  }
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(11,16,32,0.1);
+    background: rgba(255,255,255,0.65);
+  }
+  .product-card .orb-visual { width: 80px; height: 80px; }
+  .product-card .orb-visual::after { display: none; }
+  .product-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* feature row */
+  .feature-row {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 20px 0; border-bottom: 1px solid var(--ink10);
+  }
+  .feature-row:last-child { border-bottom: none; }
+  .feature-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--ink10);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+
+  /* grid */
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; }
+  @media(max-width:768px) {
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    nav { padding: 0 20px; }
+    .container { padding: 0 20px; }
+    .nav-links { display: none; }
+    h1.hero-title { font-size: 42px; }
+  }
+
+  /* ═══════════════════════════════════════
+     HOME PAGE
+  ═══════════════════════════════════════ */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 8%;
+    pointer-events: none;
+  }
+  .hero-orb-wrap { position: relative; width: 400px; height: 400px; display: flex; align-items: center; justify-content: center; }
+  .hero-content { position: relative; z-index: 2; padding: 120px 0 80px; }
+  .hero-content .tag { margin-bottom: 24px; }
+
+  .product-strip {
+    padding: 80px 0;
+  }
+  .strip-label { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink60); margin-bottom: 32px; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 1px; background: var(--ink10);
+    border-radius: var(--rr); overflow: hidden;
+    margin: 80px 0;
+  }
+  .stat-item {
+    background: var(--bg); padding: 40px 32px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px; line-height: 1;
+  }
+  .stat-label { font-size: 14px; color: var(--ink60); }
+
+  .manifesto {
+    padding: 100px 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .manifesto-text h2 { margin-bottom: 20px; }
+  .manifesto-quote {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(24px, 4vw, 40px);
+    line-height: 1.3;
+    font-style: italic;
+    color: var(--ink);
+    border-left: 3px solid var(--ink30);
+    padding-left: 24px;
+  }
+
+  /* ═══════════════════════════════════════
+     PRODUCT PAGE
+  ═══════════════════════════════════════ */
+  .product-hero {
+    padding: 120px 0 80px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: center;
+  }
+  .product-hero-orb { display: flex; justify-content: center; align-items: center; }
+  .features-section { padding: 60px 0; }
+  .specs-grid {
+    display: grid; grid-template-columns: repeat(2,1fr); gap: 1px;
+    background: var(--ink10); border-radius: var(--r); overflow: hidden;
+    margin-top: 32px;
+  }
+  .spec-item {
+    background: var(--bg); padding: 20px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .spec-key { font-size: 13px; color: var(--ink60); }
+  .spec-val { font-size: 13px; font-weight: 600; }
+
+  /* ═══════════════════════════════════════
+     ABOUT PAGE
+  ═══════════════════════════════════════ */
+  .about-hero { padding: 120px 0 60px; }
+  .value-card {
+    background: rgba(255,255,255,0.45);
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: var(--rr); padding: 28px;
+    backdrop-filter: blur(8px);
+  }
+  .value-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px; opacity: 0.15; line-height: 1; margin-bottom: 8px;
+  }
+
+  /* ═══════════════════════════════════════
+     APP PAGE
+  ═══════════════════════════════════════ */
+  .app-hero { padding: 120px 0 80px; text-align: center; }
+  .app-mockup {
+    width: 280px; height: 480px;
+    background: var(--ink);
+    border-radius: 36px;
+    margin: 0 auto 60px;
+    position: relative;
+    box-shadow: 0 40px 100px rgba(11,16,32,0.2);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .app-screen-header {
+    padding: 40px 24px 20px;
+    color: var(--white);
+  }
+  .app-screen-header .logo-sm { font-family: 'DM Serif Display', serif; font-size: 16px; opacity: 0.6; margin-bottom: 16px; }
+  .app-screen-header h3 { font-size: 22px; font-weight: 600; }
+  .app-screen-body { flex: 1; padding: 0 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .app-mode-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 16px;
+    color: var(--white); text-align: left;
+  }
+  .app-mode-btn .mode-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .app-mode-btn .mode-desc { font-size: 12px; opacity: 0.55; }
+  .app-mode-btn.active-mode { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); }
+
+  .store-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .store-btn {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--ink); color: var(--white);
+    border-radius: 12px; padding: 14px 24px;
+    font-size: 14px; font-weight: 500;
+    border: none; transition: opacity 0.2s;
+  }
+  .store-btn:hover { opacity: 0.8; }
+  .store-btn .store-icon { font-size: 22px; }
+
+  /* ═══════════════════════════════════════
+     SUPPORT PAGE
+  ═══════════════════════════════════════ */
+  .support-hero { padding: 120px 0 60px; }
+  .faq-item {
+    border-bottom: 1px solid var(--ink10); overflow: hidden;
+  }
+  .faq-q {
+    width: 100%; background: none; border: none;
+    text-align: left; padding: 20px 0;
+    font-size: 16px; font-weight: 500; color: var(--ink);
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 16px;
+    cursor: pointer;
+  }
+  .faq-q .chevron { font-size: 18px; transition: transform 0.25s; flex-shrink: 0; }
+  .faq-q.open .chevron { transform: rotate(180deg); }
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+  }
+  .faq-a.open { max-height: 200px; padding-bottom: 20px; }
+  .faq-a p { font-size: 14px; color: var(--ink60); line-height: 1.7; }
+
+  .contact-card {
+    background: var(--ink); color: var(--white);
+    border-radius: var(--rr); padding: 40px;
+    display: flex; justify-content: space-between; align-items: center; gap: 24px;
+    flex-wrap: wrap;
+  }
+  .contact-info h3 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .contact-info p { font-size: 14px; opacity: 0.65; }
+  .contact-links { display: flex; flex-direction: column; gap: 8px; }
+  .contact-link { font-size: 14px; opacity: 0.8; font-weight: 500; }
+
+  /* ═══════════════════════════════════════
+     FOOTER
+  ═══════════════════════════════════════ */
+  footer {
+    background: var(--ink); color: var(--white);
+    padding: 60px 40px 40px;
+    margin-top: 80px;
+  }
+  .footer-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+  }
+  .footer-brand .footer-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px; margin-bottom: 12px;
+  }
+  .footer-brand p { font-size: 13px; opacity: 0.5; line-height: 1.7; max-width: 240px; }
+  .footer-col h4 { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.4; margin-bottom: 16px; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col li { font-size: 14px; opacity: 0.65; cursor: pointer; transition: opacity 0.2s; }
+  .footer-col li:hover { opacity: 1; }
+  .footer-bottom {
+    max-width: 1100px; margin: 40px auto 0;
+    padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; opacity: 0.4;
+  }
+  @media(max-width:768px) {
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    .product-hero { grid-template-columns: 1fr; }
+    .manifesto { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr; }
+  }
+
+  /* ═══════════════════════════════════════
+     ANIMATIONS
+  ═══════════════════════════════════════ */
+  .fade-in {
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.6s ease forwards;
+  }
+  .fade-in:nth-child(2) { animation-delay: 0.1s; }
+  .fade-in:nth-child(3) { animation-delay: 0.2s; }
+  .fade-in:nth-child(4) { animation-delay: 0.3s; }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* light pulse on orb hover */
+  .orb-visual:hover { animation-play-state: paused; }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">INVISI</div>
+  <ul class="nav-links">
+    <li><button onclick="showPage('home')" id="nav-home">Home</button></li>
+    <li><button onclick="showPage('focusi')" id="nav-focusi">FOCUSI</button></li>
+    <li><button onclick="showPage('speechi')" id="nav-speechi">SPEECHI</button></li>
+    <li><button onclick="showPage('sereni')" id="nav-sereni">SERENI</button></li>
+    <li><button onclick="showPage('about')" id="nav-about">About</button></li>
+    <li><button onclick="showPage('support')" id="nav-support">Support</button></li>
+    <li><button onclick="showPage('app')" id="nav-app" class="nav-cta">Get the app</button></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════════════
+     HOME PAGE
+══════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-orb-wrap">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+        <div class="orb-visual orb-lg"></div>
+      </div>
+    </div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="tag fade-in">Threshold-lowering support technology</div>
+        <h1 class="hero-title fade-in">Presence,<br><em>not</em> pressure.</h1>
+        <p class="lead fade-in">INVISI is a floating AI companion for neurodivergent teens and young adults. For the moments when starting, speaking, or settling feels like too much.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;" class="fade-in">
+          <button class="btn btn-primary" onclick="showPage('focusi')">Explore INVISI →</button>
+          <button class="btn btn-outline" onclick="showPage('app')">Download the app</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="product-strip">
+      <p class="strip-label">Three companions. One family.</p>
+      <div class="grid-3">
+
+        <div class="product-card fade-in" onclick="showPage('focusi')">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="orb-visual" style="width:72px;height:72px;"></div>
+            <div class="product-dot" style="background:var(--focusi);"></div>
+          </div>
+          <div>
+            <div class="tag" style="font-size:10px;">FOCUSI</div>
+            <h3 class="card-title">For when starting feels impossible.</h3>
+            <p class="body-text">Gentle light cues and body-doubling presence to lower the threshold between wanting to begin and actually beginning.</p>
+          </div>
+          <span style="font-size:13px;font-weight:500;opacity:0.5;">Learn more →</span>
+        </div>
+
+        <div class="product-card fade-in" onclick="showPage('speechi')">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="orb-visual" style="width:72px;height:72px;animation-delay:0.8s;"></div>
+            <div class="product-dot" style="background:var(--speechi);"></div>
+          </div>
+          <div>
+            <div class="tag" style="font-size:10px;">SPEECHI</div>
+            <h3 class="card-title">For when speaking feels like too much.</h3>
+            <p class="body-text">Light signals, safe phrases and a calm voice bridge — communication support that meets you where you are.</p>
+          </div>
+          <span style="font-size:13px;font-weight:500;opacity:0.5;">Learn more →</span>
+        </div>
+
+        <div class="product-card fade-in" onclick="showPage('sereni')">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="orb-visual" style="width:72px;height:72px;animation-delay:1.6s;"></div>
+            <div class="product-dot" style="background:var(--sereni);"></div>
+          </div>
+          <div>
+            <div class="tag" style="font-size:10px;">SERENI</div>
+            <h3 class="card-title">For when your nervous system won't slow down.</h3>
+            <p class="body-text">Breathing light patterns and silent presence to help your body settle — nothing required from you.</p>
+          </div>
+          <span style="font-size:13px;font-weight:500;opacity:0.5;">Learn more →</span>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num">45–60<span style="font-size:24px;">min</span></div>
+        <div class="stat-label">Autonomous hover time</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">360°</div>
+        <div class="stat-label">RGB light & surround audio</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0</div>
+        <div class="stat-label">Cameras. Privacy by design.</div>
+      </div>
+    </div>
+
+    <section class="manifesto">
+      <div class="manifesto-text">
+        <div class="tag">Our belief</div>
+        <h2 class="section-title">Invisible struggles are real.</h2>
+        <p class="lead" style="margin-bottom:20px;">We built INVISI because the gap between wanting to and being able to is one of the most misunderstood experiences in the world.</p>
+        <p class="body-text">Not lazy. Not broken. Just stuck — in a moment that needs the right support, not more pressure. INVISI is designed for exactly that moment.</p>
+        <br>
+        <button class="btn btn-outline" onclick="showPage('about')" style="margin-top:12px;">About INVISI →</button>
+      </div>
+      <div>
+        <p class="manifesto-quote">"You're not too much. The threshold is just too high."</p>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">INVISI</div>
+        <p>Threshold-lowering support technology for neurodivergent minds. Designed in Belgium.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Products</h4>
+        <ul>
+          <li onclick="showPage('focusi')">FOCUSI</li>
+          <li onclick="showPage('speechi')">SPEECHI</li>
+          <li onclick="showPage('sereni')">SERENI</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li onclick="showPage('about')">About</li>
+          <li onclick="showPage('app')">App</li>
+          <li onclick="showPage('support')">Support</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li>Privacy</li>
+          <li>Terms</li>
+          <li>Warranty</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 INVISI. Designed in Belgium.</span>
+      <span>invisiofficial.com</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     FOCUSI PAGE
+══════════════════════════════════════ -->
+<div class="page pt-nav" id="page-focusi">
+  <div class="container">
+    <section class="product-hero">
+      <div>
+        <div class="tag" style="background:rgba(91,111,212,0.1);border-color:rgba(91,111,212,0.3);color:var(--focusi);">FOCUSI</div>
+        <h1 class="hero-title" style="font-size:clamp(40px,6vw,72px);">Start.<br>Without<br>pressure.</h1>
+        <p class="lead">A floating AI companion for moments when starting feels impossible. For ADHD and ADD — the gap between wanting to begin and actually beginning.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="showPage('app')">Get the app</button>
+          <button class="btn btn-outline">€199 – €299</button>
+        </div>
+      </div>
+      <div class="product-hero-orb">
+        <div style="position:relative;">
+          <div class="pulse-ring"></div>
+          <div class="pulse-ring" style="animation-delay:1s;"></div>
+          <div class="orb-visual orb-lg"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="features-section">
+      <div class="tag">Key features</div>
+      <h2 class="section-title" style="max-width:480px;">Three things FOCUSI does for you.</h2>
+      <div style="margin-top:40px;">
+        <div class="feature-row">
+          <div class="feature-icon">🎯</div>
+          <div>
+            <h3 class="card-title">Start assist</h3>
+            <p class="body-text">A quiet light cue that says: now. Removes the mental barrier of getting started without alarms, pressure or notifications.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">🫧</div>
+          <div>
+            <h3 class="card-title">Body doubling</h3>
+            <p class="body-text">FOCUSI floats beside you while you work. You're not alone, so starting and staying feels easier. The science of body doubling, in a floating orb.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">⏱</div>
+          <div>
+            <h3 class="card-title">Sprint mode</h3>
+            <p class="body-text">Short, structured focus sessions — 10 or 25 minutes — with no productivity pressure. You decide the length. FOCUSI holds the time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section style="padding-bottom:80px;">
+      <div class="tag">Specifications</div>
+      <h2 class="section-title">What's inside.</h2>
+      <div class="specs-grid">
+        <div class="spec-item"><span class="spec-key">Size</span><span class="spec-val">Ø 80 mm</span></div>
+        <div class="spec-item"><span class="spec-key">Weight</span><span class="spec-val">250–320 g</span></div>
+        <div class="spec-item"><span class="spec-key">Flight time</span><span class="spec-val">45–60 min</span></div>
+        <div class="spec-item"><span class="spec-key">Charge time</span><span class="spec-val">~60 min (USB-C 45W)</span></div>
+        <div class="spec-item"><span class="spec-key">Audio</span><span class="spec-val">6× MEMS · 8W 360°</span></div>
+        <div class="spec-item"><span class="spec-key">Light</span><span class="spec-val">360° RGB · 800 lm</span></div>
+        <div class="spec-item"><span class="spec-key">Connectivity</span><span class="spec-val">Wi-Fi · BT 5.2 · UWB</span></div>
+        <div class="spec-item"><span class="spec-key">Privacy</span><span class="spec-val">No camera · local AI</span></div>
+      </div>
+      <div style="margin-top:32px;display:flex;gap:12px;">
+        <button class="btn btn-primary" onclick="showPage('app')">Download the app →</button>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand"><div class="footer-logo">INVISI</div><p>Designed in Belgium.</p></div>
+      <div class="footer-col"><h4>Products</h4><ul><li onclick="showPage('focusi')">FOCUSI</li><li onclick="showPage('speechi')">SPEECHI</li><li onclick="showPage('sereni')">SERENI</li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li onclick="showPage('about')">About</li><li onclick="showPage('app')">App</li><li onclick="showPage('support')">Support</li></ul></div>
+      <div class="footer-col"><h4>Legal</h4><ul><li>Privacy</li><li>Terms</li><li>Warranty</li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 INVISI.</span><span>invisiofficial.com</span></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     SPEECHI PAGE
+══════════════════════════════════════ -->
+<div class="page pt-nav" id="page-speechi">
+  <div class="container">
+    <section class="product-hero">
+      <div>
+        <div class="tag" style="background:rgba(124,114,200,0.1);border-color:rgba(124,114,200,0.3);color:var(--speechi);">SPEECHI</div>
+        <h1 class="hero-title" style="font-size:clamp(40px,6vw,72px);">For when<br>speaking feels<br>like too much.</h1>
+        <p class="lead">A floating AI companion that meets you in silence. Light signals, safe phrases, voice bridge — communication support that never asks more than you can give.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="showPage('app')">Get the app</button>
+          <button class="btn btn-outline">€199 – €299</button>
+        </div>
+      </div>
+      <div class="product-hero-orb">
+        <div style="position:relative;">
+          <div class="pulse-ring"></div>
+          <div class="pulse-ring" style="animation-delay:1s;"></div>
+          <div class="orb-visual orb-lg" style="animation-delay:0.5s;"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="features-section">
+      <div class="tag">Key features</div>
+      <h2 class="section-title" style="max-width:480px;">Three ways SPEECHI supports you.</h2>
+      <div style="margin-top:40px;">
+        <div class="feature-row">
+          <div class="feature-icon">🌈</div>
+          <div>
+            <h3 class="card-title">Colour mood</h3>
+            <p class="body-text">SPEECHI's light shows how you feel. Green, yellow, red — tap the app and the orb glows your answer. No words needed, everyone understands.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">🔊</div>
+          <div>
+            <h3 class="card-title">Voice bridge</h3>
+            <p class="body-text">Whisper to SPEECHI, it speaks for you. Over time, it speaks less — you speak more. Your voice is in there. SPEECHI helps you find it.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">💬</div>
+          <div>
+            <h3 class="card-title">Safe phrase</h3>
+            <p class="body-text">Set your sentences in the app. One tap plays them out loud. You communicated — nobody knows how. Full sentences, from a single word or tap.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section style="padding-bottom:80px;">
+      <div class="tag">Specifications</div>
+      <h2 class="section-title">What's inside.</h2>
+      <div class="specs-grid">
+        <div class="spec-item"><span class="spec-key">Size</span><span class="spec-val">Ø 80 mm</span></div>
+        <div class="spec-item"><span class="spec-key">Weight</span><span class="spec-val">250–320 g</span></div>
+        <div class="spec-item"><span class="spec-key">Flight time</span><span class="spec-val">45–60 min</span></div>
+        <div class="spec-item"><span class="spec-key">Charge time</span><span class="spec-val">~60 min (USB-C 45W)</span></div>
+        <div class="spec-item"><span class="spec-key">Microphones</span><span class="spec-val">6× MEMS · noise cancelling</span></div>
+        <div class="spec-item"><span class="spec-key">Speaker</span><span class="spec-val">8W RMS · 360° omnidirectional</span></div>
+        <div class="spec-item"><span class="spec-key">Connectivity</span><span class="spec-val">Wi-Fi · BT 5.2 · UWB</span></div>
+        <div class="spec-item"><span class="spec-key">Privacy</span><span class="spec-val">No camera · local AI</span></div>
+      </div>
+      <div style="margin-top:32px;">
+        <button class="btn btn-primary" onclick="showPage('app')">Download the app →</button>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand"><div class="footer-logo">INVISI</div><p>Designed in Belgium.</p></div>
+      <div class="footer-col"><h4>Products</h4><ul><li onclick="showPage('focusi')">FOCUSI</li><li onclick="showPage('speechi')">SPEECHI</li><li onclick="showPage('sereni')">SERENI</li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li onclick="showPage('about')">About</li><li onclick="showPage('app')">App</li><li onclick="showPage('support')">Support</li></ul></div>
+      <div class="footer-col"><h4>Legal</h4><ul><li>Privacy</li><li>Terms</li><li>Warranty</li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 INVISI.</span><span>invisiofficial.com</span></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     SERENI PAGE
+══════════════════════════════════════ -->
+<div class="page pt-nav" id="page-sereni">
+  <div class="container">
+    <section class="product-hero">
+      <div>
+        <div class="tag" style="background:rgba(139,175,212,0.15);border-color:rgba(139,175,212,0.4);color:var(--sereni);">SERENI</div>
+        <h1 class="hero-title" style="font-size:clamp(40px,6vw,72px);">Breathe.<br>Settle.<br>Be.</h1>
+        <p class="lead">A floating AI companion for moments when your nervous system won't slow down. Breathing light, silent presence — nothing required from you.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="showPage('app')">Get the app</button>
+          <button class="btn btn-outline">€199 – €299</button>
+        </div>
+      </div>
+      <div class="product-hero-orb">
+        <div style="position:relative;">
+          <div class="pulse-ring" style="animation-duration:5s;"></div>
+          <div class="pulse-ring" style="animation-delay:1.5s;animation-duration:5s;"></div>
+          <div class="orb-visual orb-lg" style="animation-duration:6s;"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="features-section">
+      <div class="tag">Key features</div>
+      <h2 class="section-title" style="max-width:480px;">Three ways SERENI supports you.</h2>
+      <div style="margin-top:40px;">
+        <div class="feature-row">
+          <div class="feature-icon">🌊</div>
+          <div>
+            <h3 class="card-title">Breathing light</h3>
+            <p class="body-text">SERENI pulses slowly. Your body follows without thinking about it. Slow, rhythmic light that guides your nervous system toward calm — no meditation required.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">📡</div>
+          <div>
+            <h3 class="card-title">Overload detect</h3>
+            <p class="body-text">Onboard sensors detect when a space feels too intense — too bright, too warm, too loud. SERENI quietly shifts to a lower-stimulus mode before you have to ask.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">🔇</div>
+          <div>
+            <h3 class="card-title">Silence-first</h3>
+            <p class="body-text">No voice, no prompts, no instructions. Just light. SERENI is the only mode that works entirely without sound — because sometimes the only thing that helps is nothing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section style="padding-bottom:80px;">
+      <div class="tag">Specifications</div>
+      <h2 class="section-title">What's inside.</h2>
+      <div class="specs-grid">
+        <div class="spec-item"><span class="spec-key">Size</span><span class="spec-val">Ø 80 mm</span></div>
+        <div class="spec-item"><span class="spec-key">Weight</span><span class="spec-val">250–320 g</span></div>
+        <div class="spec-item"><span class="spec-key">Flight time</span><span class="spec-val">45–60 min</span></div>
+        <div class="spec-item"><span class="spec-key">Charge time</span><span class="spec-val">~60 min (USB-C 45W)</span></div>
+        <div class="spec-item"><span class="spec-key">LED</span><span class="spec-val">360° RGB · 800 lm · dimbaar</span></div>
+        <div class="spec-item"><span class="spec-key">Sensors</span><span class="spec-val">LiDAR · UWB · ambient light/temp</span></div>
+        <div class="spec-item"><span class="spec-key">Connectivity</span><span class="spec-val">Wi-Fi · BT 5.2 · UWB</span></div>
+        <div class="spec-item"><span class="spec-key">Privacy</span><span class="spec-val">No camera · local AI</span></div>
+      </div>
+      <div style="margin-top:32px;">
+        <button class="btn btn-primary" onclick="showPage('app')">Download the app →</button>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand"><div class="footer-logo">INVISI</div><p>Designed in Belgium.</p></div>
+      <div class="footer-col"><h4>Products</h4><ul><li onclick="showPage('focusi')">FOCUSI</li><li onclick="showPage('speechi')">SPEECHI</li><li onclick="showPage('sereni')">SERENI</li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li onclick="showPage('about')">About</li><li onclick="showPage('app')">App</li><li onclick="showPage('support')">Support</li></ul></div>
+      <div class="footer-col"><h4>Legal</h4><ul><li>Privacy</li><li>Terms</li><li>Warranty</li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 INVISI.</span><span>invisiofficial.com</span></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     ABOUT PAGE
+══════════════════════════════════════ -->
+<div class="page pt-nav" id="page-about">
+  <div class="container">
+    <section class="about-hero">
+      <div class="tag">About INVISI</div>
+      <h1 class="hero-title" style="font-size:clamp(40px,6vw,72px);max-width:700px;">We build for the gap between wanting and being able to.</h1>
+      <p class="lead">INVISI is a technology company based in Brussels. We make floating AI companions for neurodivergent teens and young adults — designed around invisible struggles, not visible symptoms.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section style="padding-bottom:80px;">
+      <div class="tag">Our mission</div>
+      <div class="grid-2" style="margin-top:32px;align-items:start;gap:40px;">
+        <div>
+          <h2 class="section-title">Support without sugarcoating.</h2>
+          <p class="body-text" style="margin-bottom:16px;">We didn't want to make another wellness app. We wanted to make something that actually helps — in the exact moment it's needed, without asking anything extra from someone who's already overwhelmed.</p>
+          <p class="body-text">INVISI is not therapy. It's not productivity software. It's a physical presence that lowers the threshold between where you are and where you need to be.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <p style="font-size:13px;font-weight:600;opacity:0.5;margin-bottom:8px;letter-spacing:0.08em;text-transform:uppercase;">Privacy-first</p>
+            <p class="body-text">No camera. Local speech processing. Your data stays local unless you choose otherwise. Always.</p>
+          </div>
+          <div class="card">
+            <p style="font-size:13px;font-weight:600;opacity:0.5;margin-bottom:8px;letter-spacing:0.08em;text-transform:uppercase;">Designed for real brains</p>
+            <p class="body-text">Built with input from neurodivergent communities. Not about them — with them.</p>
+          </div>
+          <div class="card">
+            <p style="font-size:13px;font-weight:600;opacity:0.5;margin-bottom:8px;letter-spacing:0.08em;text-transform:uppercase;">Made in Belgium</p>
+            <p class="body-text">R&D and design in Brussels. Sustainable production partners. Long-term thinking.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding-bottom:80px;">
+      <div class="tag">Our values</div>
+      <h2 class="section-title" style="margin-bottom:32px;">What we stand for.</h2>
+      <div class="grid-3">
+        <div class="value-card">
+          <div class="value-num">01</div>
+          <h3 class="card-title">Presence, not pressure</h3>
+          <p class="body-text">We are beside you, not above you. INVISI never coaches, never corrects, never judges.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-num">02</div>
+          <h3 class="card-title">Autonomy always</h3>
+          <p class="body-text">You're in control. Always. INVISI responds to you — not the other way around.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-num">03</div>
+          <h3 class="card-title">Honest about limits</h3>
+          <p class="body-text">INVISI is not a cure. It's support for hard moments. We say that clearly and without apology.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-num">04</div>
+          <h3 class="card-title">No wellness clichés</h3>
+          <p class="body-text">No toxic positivity. No "just breathe." Real support for real brains, as they work — not as they "should."</p>
+        </div>
+        <div class="value-card">
+          <div class="value-num">05</div>
+          <h3 class="card-title">Privacy by design</h3>
+          <p class="body-text">No camera. Local AI. End-to-end encryption. We track nothing that isn't yours to share.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-num">06</div>
+          <h3 class="card-title">Realistic hope</h3>
+          <p class="body-text">We believe things can get easier. We just refuse to pretend they're already easy.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand"><div class="footer-logo">INVISI</div><p>Designed in Belgium.</p></div>
+      <div class="footer-col"><h4>Products</h4><ul><li onclick="showPage('focusi')">FOCUSI</li><li onclick="showPage('speechi')">SPEECHI</li><li onclick="showPage('sereni')">SERENI</li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li onclick="showPage('about')">About</li><li onclick="showPage('app')">App</li><li onclick="showPage('support')">Support</li></ul></div>
+      <div class="footer-col"><h4>Legal</h4><ul><li>Privacy</li><li>Terms</li><li>Warranty</li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 INVISI.</span><span>invisiofficial.com</span></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     APP PAGE
+══════════════════════════════════════ -->
+<div class="page pt-nav" id="page-app">
+  <div class="container">
+    <section class="app-hero">
+      <div class="tag">The INVISI app</div>
+      <h1 class="hero-title" style="font-size:clamp(40px,6vw,72px);max-width:600px;margin:0 auto 20px;">Everything starts here.</h1>
+      <p class="lead" style="margin:0 auto 48px;text-align:center;">Set up your orb, choose your mode, customise your experience. The app is the bridge between you and your INVISI companion.</p>
+
+      <div class="app-mockup">
+        <div class="app-screen-header">
+          <div class="logo-sm">INVISI</div>
+          <h3>Good morning.<br>What do you need today?</h3>
+        </div>
+        <div class="app-screen-body">
+          <div class="app-mode-btn active-mode">
+            <div class="mode-name">FOCUSI</div>
+            <div class="mode-desc">Start assist · Body doubling · Sprint mode</div>
+          </div>
+          <div class="app-mode-btn">
+            <div class="mode-name">SPEECHI</div>
+            <div class="mode-desc">Colour mood · Voice bridge · Safe phrase</div>
+          </div>
+          <div class="app-mode-btn">
+            <div class="mode-name">SERENI</div>
+            <div class="mode-desc">Breathing light · Overload detect · Silence-first</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="store-btns">
+        <button class="store-btn">
+          <span class="store-icon">🍎</span>
+          <div>
+            <div style="font-size:11px;opacity:0.6;">Download on the</div>
+            <div>App Store</div>
+          </div>
+        </button>
+        <button class="store-btn">
+          <span class="store-icon">▶</span>
+          <div>
+            <div style="font-size:11px;opacity:0.6;">Get it on</div>
+            <div>Google Play</div>
+          </div>
+        </button>
+      </div>
+
+      <div style="margin-top:60px;">
+        <div class="grid-3" style="text-align:left;">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:8px;">Pair your orb</h3>
+            <p class="body-text">One tap to connect. Bluetooth 5.2, instant pairing, stays connected.</p>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:8px;">Customise everything</h3>
+            <p class="body-text">Light intensity, voice profile, sprint length, safe phrases — all yours to set.</p>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:8px;">Privacy controls</h3>
+            <p class="body-text">All data stays local by default. You choose what, if anything, is ever shared.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand"><div class="footer-logo">INVISI</div><p>Designed in Belgium.</p></div>
+      <div class="footer-col"><h4>Products</h4><ul><li onclick="showPage('focusi')">FOCUSI</li><li onclick="showPage('speechi')">SPEECHI</li><li onclick="showPage('sereni')">SERENI</li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li onclick="showPage('about')">About</li><li onclick="showPage('app')">App</li><li onclick="showPage('support')">Support</li></ul></div>
+      <div class="footer-col"><h4>Legal</h4><ul><li>Privacy</li><li>Terms</li><li>Warranty</li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 INVISI.</span><span>invisiofficial.com</span></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     SUPPORT PAGE
+══════════════════════════════════════ -->
+<div class="page pt-nav" id="page-support">
+  <div class="container">
+    <section class="support-hero">
+      <div class="tag">Support</div>
+      <h1 class="hero-title" style="font-size:clamp(40px,6vw,64px);">We're here.<br>No runaround.</h1>
+      <p class="lead">Fast, honest answers. If something doesn't work, we want to know — and we'll fix it.</p>
+    </section>
+
+    <div class="grid-2" style="gap:48px;margin-bottom:80px;align-items:start;">
+      <div>
+        <h2 class="section-title" style="font-size:28px;margin-bottom:24px;">Frequently asked questions</h2>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">How do I pair my INVISI orb? <span class="chevron">⌄</span></button>
+          <div class="faq-a"><p>Download the INVISI app, tap 'Pair device', then hold your orb for 5 seconds until it pulses purple. One slow pulse means it's connected and ready.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">How long does the battery last? <span class="chevron">⌄</span></button>
+          <div class="faq-a"><p>45–60 minutes of active hovering under normal conditions. Charging takes approximately 60 minutes via the included USB-C magnetic dock.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">Is INVISI safe around children? <span class="chevron">⌄</span></button>
+          <div class="faq-a"><p>Yes. The maximum hover height is automatically capped at 3 metres. The housing has a soft-touch coating and the orb auto-stops when it detects a collision. We recommend keeping it away from children under 3 years during flight.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">Does INVISI have a camera? <span class="chevron">⌄</span></button>
+          <div class="faq-a"><p>No. INVISI has no camera by default — only environmental sensors for positioning and obstacle detection. Speech processing can also run locally on the device without sending data to the cloud.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">What is covered by the warranty? <span class="chevron">⌄</span></button>
+          <div class="faq-a"><p>All manufacturing defects in the flight system, LED, microphone and speaker are covered for 2 years. Physical damage, water damage and disassembly are not covered. See the full warranty document included in your box.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">Can I use INVISI outdoors? <span class="chevron">⌄</span></button>
+          <div class="faq-a"><p>INVISI is rated IP54 (splash-proof) and can handle light outdoor conditions, but we recommend indoor use for the best performance and to protect the battery in extreme temperatures.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">How do I update the firmware? <span class="chevron">⌄</span></button>
+          <div class="faq-a"><p>Firmware updates happen automatically over-the-air via the INVISI app when connected to Wi-Fi. You'll see a notification in the app when an update is available. The process takes about 5 minutes.</p></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="contact-card">
+          <div class="contact-info">
+            <h3>Still need help?</h3>
+            <p>Our support team responds within one business day. Always a real person, never a bot.</p>
+          </div>
+          <div class="contact-links">
+            <a href="mailto:support@invisi.com" class="contact-link">support@invisi.com →</a>
+            <a href="mailto:warranty@invisi.com" class="contact-link">warranty@invisi.com →</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px;">Register your product</h3>
+          <p class="body-text" style="margin-bottom:16px;">Register within 30 days of purchase to activate your 2-year warranty.</p>
+          <button class="btn btn-outline" style="font-size:13px;padding:10px 20px;">invisi.com/register</button>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px;">Video tutorials</h3>
+          <p class="body-text" style="margin-bottom:16px;">Step-by-step guides for setup, pairing, and getting the most out of your orb.</p>
+          <button class="btn btn-outline" style="font-size:13px;padding:10px 20px;">Watch tutorials →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand"><div class="footer-logo">INVISI</div><p>Designed in Belgium.</p></div>
+      <div class="footer-col"><h4>Products</h4><ul><li onclick="showPage('focusi')">FOCUSI</li><li onclick="showPage('speechi')">SPEECHI</li><li onclick="showPage('sereni')">SERENI</li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li onclick="showPage('about')">About</li><li onclick="showPage('app')">App</li><li onclick="showPage('support')">Support</li></ul></div>
+      <div class="footer-col"><h4>Legal</h4><ul><li>Privacy</li><li>Terms</li><li>Warranty</li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 INVISI.</span><span>invisiofficial.com</span></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     JS ROUTER
+══════════════════════════════════════ -->
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+    const page = document.getElementById('page-' + id);
+    if (page) { page.classList.add('active'); window.scrollTo(0,0); }
+    const btn = document.getElementById('nav-' + id);
+    if (btn) btn.classList.add('active');
+  }
+
+  function toggleFaq(btn) {
+    const answer = btn.nextElementSibling;
+    const isOpen = answer.classList.contains('open');
+    document.querySelectorAll('.faq-a.open').forEach(a => a.classList.remove('open'));
+    document.querySelectorAll('.faq-q.open').forEach(b => b.classList.remove('open'));
+    if (!isOpen) { answer.classList.add('open'); btn.classList.add('open'); }
+  }
+
+  // init nav active state
+  showPage('home');
+</script>
+</body>
+</html>
